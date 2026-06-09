@@ -1,0 +1,354 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Service Blueprint — Licencias Náuticas · POSEIDÓN</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;450;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --navy: #0A1628;
+    --navy-2: #0F1F38;
+    --gold: #C9A84C;
+    --gold-soft: #D9BC6E;
+    --paper: #F6F4EE;
+    --card: #FFFFFF;
+    --ink: #1D2735;
+    --muted: #8B8F97;
+    --line: #E5E2DA;
+    --brick: #A14434;
+    --steel: #50708F;
+    --col-w: 296px;
+    --actor-w: 168px;
+  }
+  * { margin:0; padding:0; box-sizing:border-box; }
+  html, body { background: var(--paper); max-width: 100vw; overflow-x: hidden; }
+  body {
+    font-family: 'Inter', -apple-system, sans-serif;
+    color: var(--ink);
+    -webkit-font-smoothing: antialiased;
+  }
+
+  /* ============ MASTHEAD ============ */
+  .masthead {
+    background: var(--navy);
+    color: #E9E4D6;
+    padding: 40px 48px 0;
+    position: relative;
+    overflow: hidden;
+  }
+  .masthead::before {
+    /* faint latitude lines — nautical chart texture */
+    content: "";
+    position: absolute; inset: 0;
+    background:
+      repeating-linear-gradient(to bottom, transparent 0 31px, rgba(201,168,76,0.06) 31px 32px);
+    pointer-events: none;
+  }
+  .mast-inner { position: relative; display: flex; justify-content: space-between; align-items: flex-start; padding-bottom: 30px; }
+  .mast-eyebrow {
+    font-size: 10.5px; letter-spacing: 0.28em; text-transform: uppercase;
+    color: var(--gold); font-weight: 600; margin-bottom: 14px;
+  }
+  .mast-title {
+    font-family: 'Space Grotesk', 'Inter', sans-serif;
+    font-size: 36px; font-weight: 600; line-height: 1.12;
+    color: #F3EFE3; letter-spacing: -0.015em;
+  }
+  .mast-title em { font-style: normal; color: var(--gold-soft); }
+  .mast-meta {
+    margin-top: 14px; font-size: 12px; color: #97A0B0; letter-spacing: 0.04em;
+  }
+  .mast-meta .dot { color: var(--gold); margin: 0 8px; }
+  .legend { text-align: right; font-size: 11.5px; line-height: 2.1; padding-top: 8px; white-space: nowrap; }
+  .legend .pain { color: #D08A7B; }
+  .legend .opp  { color: #8FAECB; }
+  .legend .glyph { display:inline-block; width: 18px; }
+  .waterline {
+    position: relative;
+    height: 3px;
+    background: linear-gradient(to right, var(--gold), rgba(201,168,76,0.25));
+  }
+
+  /* ============ BOARD ============ */
+  .board-wrap { overflow-x: auto; padding: 0 0 56px; width: 100%; max-width: 100vw; }
+  .board {
+    min-width: calc(var(--actor-w) + 7 * var(--col-w));
+    background: var(--card);
+  }
+
+  /* --- Phase header: the voyage line --- */
+  .phases {
+    display: grid;
+    grid-template-columns: var(--actor-w) repeat(7, var(--col-w));
+    background: var(--paper);
+    border-bottom: 1px solid var(--line);
+    position: relative;
+  }
+  .phase {
+    padding: 26px 22px 18px;
+    position: relative;
+  }
+  .phase::before {
+    /* dotted course line */
+    content: "";
+    position: absolute; top: 33px; left: 0; right: 0;
+    border-top: 1px dashed rgba(201,168,76,0.8);
+  }
+  .phase:nth-child(2)::before { left: 22px; }
+  .phase:last-child::before { right: calc(100% - 36px); }
+  .waypoint {
+    position: relative; z-index: 1;
+    width: 15px; height: 15px;
+    background: var(--paper);
+    border: 1.5px solid var(--gold);
+    transform: rotate(45deg);
+    margin-bottom: 14px;
+  }
+  .waypoint::after {
+    content:""; position:absolute; inset: 3.5px;
+    background: var(--gold);
+  }
+  .phase-num {
+    font-family: 'Space Grotesk', 'Inter', sans-serif;
+    font-size: 15px; font-weight: 600; color: var(--navy);
+    letter-spacing: 0.01em; line-height: 1;
+  }
+  .phase-name {
+    font-size: 10.5px; letter-spacing: 0.13em; text-transform: uppercase;
+    color: var(--muted); font-weight: 500; margin-top: 5px;
+  }
+  .corner { background: var(--paper); }
+
+  /* --- Actor rows --- */
+  .row {
+    display: grid;
+    grid-template-columns: var(--actor-w) repeat(7, var(--col-w));
+    border-bottom: 1px solid var(--line);
+  }
+  .actor {
+    padding: 22px;
+    border-right: 1px solid var(--line);
+    background: #FBFAF6;
+    position: sticky; left: 0; z-index: 2;
+  }
+  .actor-role {
+    font-size: 8.5px; letter-spacing: 0.16em; text-transform: uppercase;
+    color: var(--gold); font-weight: 700; margin-bottom: 7px;
+  }
+  .actor-name {
+    font-family: 'Space Grotesk', 'Inter', sans-serif;
+    font-size: 14.5px; font-weight: 600; color: var(--navy); line-height: 1.3;
+    letter-spacing: -0.005em;
+  }
+  .cell { padding: 22px 24px; border-right: 1px solid var(--line); }
+  .cell:last-child { border-right: none; }
+  .cell.empty { background: linear-gradient(135deg, transparent 49.6%, #F1EFE8 49.6%, #F1EFE8 50.4%, transparent 50.4%); background-size: 14px 14px; opacity: 0.45; }
+
+  .action { font-size: 13px; line-height: 1.6; font-weight: 450; color: var(--ink); }
+  .note {
+    font-size: 11px; line-height: 1.55; margin-top: 13px;
+    display: grid; grid-template-columns: 15px 1fr; column-gap: 6px;
+  }
+  .note + .note { margin-top: 8px; }
+  .note .g { font-size: 9px; padding-top: 2.5px; }
+  .note.pain { color: var(--brick); }
+  .note.opp  { color: var(--steel); }
+
+  /* --- POSEIDÓN system row: the deep water --- */
+  .row.system { border-bottom: none; }
+  .row.system .actor {
+    background: var(--navy); border-right: 1px solid rgba(201,168,76,0.35);
+  }
+  .row.system .actor-role { color: var(--gold-soft); }
+  .row.system .actor-name { color: #F3EFE3; }
+  .row.system .cell {
+    background: var(--navy-2);
+    border-right: 1px solid rgba(255,255,255,0.07);
+    border-top: 2px solid var(--gold);
+  }
+  .row.system .actor { border-top: 2px solid var(--gold); }
+  .sys-note {
+    font-size: 11.5px; line-height: 1.6; color: #C6CEDB;
+    display: grid; grid-template-columns: 15px 1fr; column-gap: 6px;
+  }
+  .sys-note .g { color: var(--gold-soft); font-size: 10px; padding-top: 2px; }
+
+  /* --- Footer --- */
+  .colophon {
+    display: flex; justify-content: space-between;
+    max-width: 100%; padding: 22px 48px 0;
+    font-size: 11px; color: var(--muted); letter-spacing: 0.04em;
+  }
+  .colophon b { color: var(--navy); font-weight: 600; }
+
+  ::-webkit-scrollbar { height: 10px; }
+  ::-webkit-scrollbar-track { background: var(--paper); }
+  ::-webkit-scrollbar-thumb { background: #D8D4C8; border-radius: 6px; }
+
+  /* hide tiiny.host branding bar */
+  [class*="tiiny"], [id*="tiiny"], iframe[src*="tiiny"],
+  div[style*="tiiny"], a[href*="tiiny.host"]:not(:focus) {
+    display: none !important;
+  }
+</style>
+</head>
+<body>
+
+<header class="masthead">
+  <div class="mast-inner">
+    <div>
+      <div class="mast-eyebrow">Poseidón · Oficina del Comisionado de Navegación · DRNA</div>
+      <h1 class="mast-title">Service Blueprint<br><em>Licencias Náuticas</em></h1>
+      <div class="mast-meta">Versión 14<span class="dot">·</span>Junio 2026<span class="dot">·</span>Estado actual y oportunidades del sistema</div>
+    </div>
+    <div class="legend">
+      <div class="pain"><span class="glyph">▲</span>Punto de dolor (AS-IS)</div>
+      <div class="opp"><span class="glyph">→</span>Oportunidad (TO-BE)</div>
+    </div>
+  </div>
+  <div class="waterline"></div>
+</header>
+
+<div class="board-wrap">
+<div class="board">
+
+  <!-- PHASES -->
+  <div class="phases">
+    <div class="corner"></div>
+    <div class="phase"><div class="waypoint"></div><div class="phase-num">Fase 01</div><div class="phase-name">Descubrimiento</div></div>
+    <div class="phase"><div class="waypoint"></div><div class="phase-num">Fase 02</div><div class="phase-name">Inscripción al curso</div></div>
+    <div class="phase"><div class="waypoint"></div><div class="phase-num">Fase 03</div><div class="phase-name">Curso y examen</div></div>
+    <div class="phase"><div class="waypoint"></div><div class="phase-num">Fase 04</div><div class="phase-name">Transmisión de datos</div></div>
+    <div class="phase"><div class="waypoint"></div><div class="phase-num">Fase 05</div><div class="phase-name">Validación</div></div>
+    <div class="phase"><div class="waypoint"></div><div class="phase-num">Fase 06</div><div class="phase-name">Expedición</div></div>
+    <div class="phase"><div class="waypoint"></div><div class="phase-num">Fase 07</div><div class="phase-name">Post-emisión · Casos edge</div></div>
+  </div>
+
+  <!-- CIUDADANO -->
+  <div class="row">
+    <div class="actor"><div class="actor-role">Usuario final</div><div class="actor-name">Ciudadano</div></div>
+    <div class="cell">
+      <div class="action">Se entera del requisito por boca a boca, multa o investigación propia.</div>
+      <div class="note pain"><span class="g">▲</span><span>Requisitos no publicados en web del DRNA.</span></div>
+    </div>
+    <div class="cell">
+      <div class="action">Contacta la entidad, verifica disponibilidad del próximo curso, se inscribe y paga.</div>
+    </div>
+    <div class="cell">
+      <div class="action">Asiste al curso (horas requeridas). Aprueba examen mín. 80%. Recibe certificado.</div>
+    </div>
+    <div class="cell">
+      <div class="action">Espera ser incluido en la lista mensual de la entidad.</div>
+      <div class="note pain"><span class="g">▲</span><span>No sabe si hay errores ni cuándo estará disponible la lista.</span></div>
+    </div>
+    <div class="cell">
+      <div class="action">Se presenta en la OCN con su ID. Espera validación manual.</div>
+      <div class="note pain"><span class="g">▲</span><span>Riesgo de visita en vano si la lista no llegó o tiene errores.</span></div>
+    </div>
+    <div class="cell">
+      <div class="action">Llena solicitud, paga $100 (Clave 1150), recibe licencia vitalicia.</div>
+      <div class="note opp"><span class="g">→</span><span>Perfil digital en POSEIDÓN. Pago en línea habilitado.</span></div>
+    </div>
+    <div class="cell">
+      <div class="action">Duplicado ($50) si pierde la licencia. Extranjeros: no elegibles.</div>
+    </div>
+  </div>
+
+  <!-- ENTIDAD ACADÉMICA -->
+  <div class="row">
+    <div class="actor"><div class="actor-role">Proveedor autorizado</div><div class="actor-name">Entidad Académica</div></div>
+    <div class="cell empty"></div>
+    <div class="cell">
+      <div class="action">Recibe inscripciones. Programa cursos. Navegando PR y Power Squadron: envío mensual.</div>
+    </div>
+    <div class="cell">
+      <div class="action">Imparte curso. Administra examen. Emite certificado al aprobado.</div>
+      <div class="note pain"><span class="g">▲</span><span>Mar Navigation: hasta 4 cursos/semana — posible incumplimiento de horas mínimas.</span></div>
+    </div>
+    <div class="cell">
+      <div class="action">Envía lista mensual: nombre, fecha nac., ID, nota.</div>
+      <div class="note pain"><span class="g">▲</span><span>Envío por emails personales. Sin canal formal ni acuse de recibo.</span></div>
+      <div class="note opp"><span class="g">→</span><span>Portal seguro / API para envío de listas a POSEIDÓN.</span></div>
+    </div>
+    <div class="cell empty"></div>
+    <div class="cell empty"></div>
+    <div class="cell">
+      <div class="action">Corrige errores en listas cuando la OCN los detecta.</div>
+    </div>
+  </div>
+
+  <!-- DIVISIÓN DE EDUCACIÓN MARÍTIMA -->
+  <div class="row">
+    <div class="actor"><div class="actor-role">Regulador interno</div><div class="actor-name">División de Educación Marítima</div></div>
+    <div class="cell empty"></div>
+    <div class="cell">
+      <div class="action">Autoriza entidades junto con NASBLA. Mantiene registro de 5 entidades.</div>
+      <div class="note pain"><span class="g">▲</span><span>Sin contrato formal ni proceso de renovación estructurado.</span></div>
+    </div>
+    <div class="cell">
+      <div class="action">Regula contenido y horas mínimas del curso.</div>
+      <div class="note pain"><span class="g">▲</span><span>Pendiente respuesta de NASBLA para nueva directriz de seguridad.</span></div>
+      <div class="note opp"><span class="g">→</span><span>Módulo de gestión de entidades en POSEIDÓN.</span></div>
+    </div>
+    <div class="cell">
+      <div class="action">Recibe listas vía email. Coordina con Personal de Registro.</div>
+      <div class="note pain"><span class="g">▲</span><span>3 emails personales como único canal. Sin bandeja compartida oficial.</span></div>
+    </div>
+    <div class="cell empty"></div>
+    <div class="cell empty"></div>
+    <div class="cell">
+      <div class="action">Maneja casos edge: extranjeros, certificados irregulares, entidades con incidencias.</div>
+    </div>
+  </div>
+
+  <!-- PERSONAL DE REGISTRO OCN -->
+  <div class="row">
+    <div class="actor"><div class="actor-role">Operador del sistema</div><div class="actor-name">Personal de Registro OCN</div></div>
+    <div class="cell empty"></div>
+    <div class="cell empty"></div>
+    <div class="cell empty"></div>
+    <div class="cell">
+      <div class="action">Recibe lista mensual. Procesa manualmente.</div>
+      <div class="note pain"><span class="g">▲</span><span>Sin flujo definido para corrección de errores en listas.</span></div>
+      <div class="note opp"><span class="g">→</span><span>Validación automática en POSEIDÓN por número de SS o licencia.</span></div>
+    </div>
+    <div class="cell">
+      <div class="action">Busca ciudadano en la lista. Valida ID (SS o licencia de conducir).</div>
+      <div class="note pain"><span class="g">▲</span><span>Sin búsqueda global en Neptuno. Validación manual contra email.</span></div>
+      <div class="note opp"><span class="g">→</span><span>Validación automática en POSEIDÓN por número de SS o licencia.</span></div>
+    </div>
+    <div class="cell">
+      <div class="action">Crea perfil en Neptuno. Emite licencia. Cobra $100.</div>
+      <div class="note pain"><span class="g">▲</span><span>Sistema pide documentos de nuevo en transacciones múltiples.</span></div>
+      <div class="note opp"><span class="g">→</span><span>Perfil persistente en POSEIDÓN. Historial del ciudadano.</span></div>
+    </div>
+    <div class="cell">
+      <div class="action">Procesa duplicados ($50). Maneja 3ra autorización con propietario difunto.</div>
+      <div class="note pain"><span class="g">▲</span><span>Sin protocolo documentado para casos edge.</span></div>
+    </div>
+  </div>
+
+  <!-- POSEIDÓN (SYSTEM, TO-BE) -->
+  <div class="row system">
+    <div class="actor"><div class="actor-role">Sistema · TO-BE</div><div class="actor-name">POSEIDÓN</div></div>
+    <div class="cell"><div class="sys-note"><span class="g">→</span><span>Portal público con requisitos, lista de entidades y guía del proceso.</span></div></div>
+    <div class="cell"><div class="sys-note"><span class="g">→</span><span>Directorio de entidades con datos de contacto y calendario de cursos.</span></div></div>
+    <div class="cell"><div class="sys-note"><span class="g">→</span><span>Registro de resultados vinculado al perfil. Validación de certificado por número.</span></div></div>
+    <div class="cell"><div class="sys-note"><span class="g">→</span><span>Portal seguro / API para ingesta de listas de aprobados desde la entidad.</span></div></div>
+    <div class="cell"><div class="sys-note"><span class="g">→</span><span>Validación automática: perfil activo al aparecer en lista aprobada.</span></div></div>
+    <div class="cell"><div class="sys-note"><span class="g">→</span><span>Licencia digital desde perfil ciudadano. Pago en línea. Notificación automática.</span></div></div>
+    <div class="cell"><div class="sys-note"><span class="g">→</span><span>Módulo de duplicados. Flags para casos edge. Historial de transacciones.</span></div></div>
+  </div>
+
+</div>
+</div>
+
+<div class="colophon">
+  <div><b>POSEIDÓN</b> — Modernización del Registro de Embarcaciones · Departamento de Recursos Naturales y Ambientales</div>
+  <div>Blueprint v14 · Preparado por Servicio de Diseño · Junio 2026</div>
+</div>
+
+</body>
+</html>
